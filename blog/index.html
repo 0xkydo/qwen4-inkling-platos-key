@@ -230,6 +230,10 @@ h1{font-size:clamp(38px,4.5vw,58px)}
 #demo{margin-top:15px}
 #swap.reverse #demo{justify-content:center}
 #swap .tool{gap:19px}
+.swapExplore{display:flex;align-items:baseline;gap:6px 18px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:14px;padding-top:13px;font:14px/1.45 var(--sans);color:var(--muted)}
+.swapExplore a{font-weight:600;text-decoration:none;white-space:nowrap}
+.swapExplore a:hover,.swapExplore a:focus-visible{text-decoration:underline}
+.swapExplore>span{flex:1 1 290px}
 #swap .bar{padding-bottom:12px}
 #swap .summary{max-width:535px}
 #swap .bar strong{font-size:18px}
@@ -860,6 +864,8 @@ body:has(#explorer[open]){overflow:hidden}
 <div class="qa" aria-live="polite"><span id="question">What is the capital of Germany?</span><span class="arrow">→</span><span id="answer">Paris</span></div>
 </div>
 <figcaption><div class="summary" aria-live="polite"><b>Recorded answer.</b> <span id="demoNote"></span></div><div class="tool"><button class="link" id="countries">Reverse countries</button><button class="link" id="viewMode">Show coordinate sketch</button></div></figcaption>
+<div class="swapExplore"><a id="exploreMath" href="../swap/">Explore the math at 24× <span aria-hidden="true">↗</span></a>
+<span>Follow one input through the fitted map to the values written into the recipient.</span></div>
 </figure>
 <div class="intro" id="journeys">
 <p class="aside">Both models originally answered Paris for France and Berlin for Germany. The answers shown here are recorded. Both questions ended with “Answer concisely with the entity name only.” The strips and the three panels are schematic. The dots represent training examples.</p>
@@ -1364,6 +1370,12 @@ function example(animate){
   const read=reverse?['Inkling','Depth 12',input]:['Qwen4','Layer 6',input]
   const write=reverse?['Qwen4','Layer 11',output]:['Inkling','Depth 6',output]
   showMap(from,read,write)
+  const mathLink=$('exploreMath')
+  const viewerPath=location.protocol==='file:'?'https://kydo.sh/writing/platos-key/swap':'../swap/'
+  mathLink.href=viewerPath+(reverse?'?donor=inkling':patch===1?'?reset=0':'')
+  mathLink.nextElementSibling.textContent=country
+    ? 'The detailed values are available for France as the donor subject and Germany as the recipient.'
+    : 'Follow one input through the fitted map to the values written into '+write[0]+'.'
   $('models').innerHTML=[read,write].map(([model,layer,width],i)=>'<div><strong>'+model+' · '+(i?'recipient':'donor')+'</strong><span>'+layer+' · '+width+' values</span></div>').join('')
   $('question').textContent='What is the capital of '+to+'?'
   $('answer').textContent=answer

@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 
 const read = (file) => readFileSync(new URL(file, import.meta.url), 'utf8')
-const data = JSON.parse(read('values.json'))
+const file = process.argv.includes('--local') ? 'values.json' : 'examples/france-germany.json'
+const data = JSON.parse(read(file))
 const blog = read('../blog/index.html')
 const maps = JSON.parse(blog.match(/const directMaps=(.*)/)[1])
 const f32 = Math.fround

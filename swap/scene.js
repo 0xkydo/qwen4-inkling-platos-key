@@ -151,12 +151,13 @@ export function draw(canvas, route, time, reset, view, sample, hits) {
   // Magnify the selected layers in place. Past their full extent, continue
   // scaling with the pointer as anchor for individual cells.
   const scale = sample ? Math.max(1, zoom / layerZoom) : 1
-  const width = (w + Math.max(0, 984 - w) * fade(0.06, 0.75)) * scale
+  const minWidth = Math.min(984, w * 2.67)
+  const width = (w + Math.max(0, minWidth - w) * fade(0.06, 0.75)) * scale
   const reserve = (window.innerWidth <= 720 ? 60 : 29) * fade(0.24, 0.4)
   const available = h - reserve
-  const height =
-    (available + Math.max(0, Math.min(500, available * 1.12) - available) * fade(0.06, 0.75)) *
-    scale
+  // Keep the map legible in short windows. The canvas supports vertical dragging.
+  const minHeight = 540
+  const height = (available + Math.max(0, minHeight - available) * fade(0.06, 0.75)) * scale
   if (view.anchor) {
     for (const [axis, extent, visible] of [
       ['X', width, w],
@@ -240,9 +241,9 @@ export function draw(canvas, route, time, reset, view, sample, hits) {
     // Finish the transition to the two isolated layers at the camera stop.
     // The later close-up still controls their stretch and the write callouts.
     const detail = fade(0.5, Math.log2(focusZoom) / Math.log2(layerZoom))
-    // Allow for the portion clipped by the 984px minimum scene on smaller screens.
+    // Allow for the portion clipped by the minimum scene on smaller screens.
     // Keep the routes anchored to scene coordinates when panning past 24×.
-    const gutter = 35 + Math.min(64, (Math.max(0, 984 - w) * 600) / 984)
+    const gutter = 35 + Math.min(64, (Math.max(0, minWidth - w) * 600) / minWidth)
     const ports = drawModels(
       ctx,
       width,

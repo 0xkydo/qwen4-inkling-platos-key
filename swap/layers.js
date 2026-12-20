@@ -6,18 +6,26 @@ export function channels(canvas, redraw, clearNote) {
     output = $('outputChannel')
   const hits = []
   const hint = $('hint')
-  fetch('values.json', { cache: 'no-store' })
-    .then((r) => r.json())
+  const local = new URLSearchParams(location.search).get('data') === 'local'
+  const file = local ? './values.json' : './examples/france-germany.json'
+  fetch(new URL(file, import.meta.url))
+    .then((response) => {
+      if (!response.ok) throw new Error('Could not load ' + file)
+      return response.json()
+    })
     .then(
       (values) => {
         records = values
         redraw()
       },
       () => {
+        $('missing').textContent = local
+          ? 'Local capture unavailable. Check swap/values.json or remove data=local.'
+          : 'Example unavailable. Serve the complete repository over HTTP.'
         $('missing').hidden = false
         $('zoom').hidden = true
         canvas.style.cursor = 'default'
-        canvas.setAttribute('aria-description', 'Overview only. Generate local activations to inspect individual channels.')
+        canvas.setAttribute('aria-description', 'The example values could not load. Reload to inspect individual channels.')
       },
     )
 
@@ -85,9 +93,8 @@ export function channels(canvas, redraw, clearNote) {
           0,
           Math.min(canvas.clientWidth - note.offsetWidth, e.offsetX - note.offsetWidth / 2),
         ) + 'px'
-      note.style.top =
-        (e.offsetY > note.offsetHeight + 20 ? e.offsetY - note.offsetHeight - 16 : e.offsetY + 16) +
-        'px'
+      const top = e.offsetY > note.offsetHeight + 20 ? e.offsetY - note.offsetHeight - 16 : e.offsetY + 16
+      note.style.top = Math.max(0, Math.min(top, canvas.clientHeight - note.offsetHeight)) + 'px'
       redraw()
     }
   }

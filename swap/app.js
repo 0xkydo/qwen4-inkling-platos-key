@@ -11,7 +11,6 @@ const reset = $('reset').querySelector('input')
 const diagram = $('diagram')
 
 // Direct questions and first-line sentence completions use separate maps.
-// See blog/index.html (examples, directMaps) and thread/source/measurements.json.
 const routes = [
   {
     reverse: false,
@@ -22,7 +21,7 @@ const routes = [
     scale: '15.927',
     read: 'Qwen4 blends its four streams at layer 6.',
     write:
-      'At step 6, we copy the same 2,304 BF16 values into the residual and saved embedding, channel by channel',
+      'At step 6, the same 2,304 BF16 values overwrite the residual and embedding, channel by channel',
     hits: [376, 280, 15, 537],
   },
   {
@@ -34,7 +33,7 @@ const routes = [
     scale: '0.512',
     read: 'At step 12, Inkling blends the embedding, saved step 6 residual and previous layer output from L12. The fitted map takes the captured attention input.',
     write:
-      'Before layer 11, we split the BF16 output into four consecutive groups of 2,048 and overwrite Qwen4’s four residual streams.',
+      'Before layer 11, four consecutive blocks of 2,048 BF16 values overwrite Qwen4’s four residual streams.',
     hits: [292, 149, 16, 528],
   },
 ]
@@ -42,6 +41,7 @@ const rate = (hits) => ((hits / 1103) * 100).toFixed(1) + '%'
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const stops = [0.92, 1.5, 3]
 const entry = new URLSearchParams(location.search)
+reset.checked = entry.get('reset') !== '0'
 let route = routes[entry.get('donor') === 'inkling' ? 1 : 0]
 let position = entry.get('view') === 'original' ? stops[0] : stops[2]
 let playing = false
@@ -81,7 +81,7 @@ function showRoute() {
   questions[1].querySelector('div').textContent =
     'Step ' + route.sites[1] + ' (L' + String(route.sites[1] + 1).padStart(2, '0') + ') · pass 1'
   $('mapFacts').textContent =
-    'For this direction, the direct question map has ' +
+    'For these questions, the fitted matrix has ' +
     output +
     ' rows and ' +
     input +
@@ -104,13 +104,13 @@ function describe(stage, cue) {
       'No swap',
       'Separate runs',
       'First, test both models on their own.',
-      'Both models knew 1,210 of 13,065 PopQA facts. For this example, we ask the donor about France and the recipient about Germany.',
+      'Both models knew 1,210 of 13,065 PopQA facts. Here the donor reads about France and the recipient about Germany.',
     ],
     [
       'Center, project and scale',
       'Rank ' + rank + ' · Scale ' + scale,
       'Map the attention input for France.',
-      'Each output is a weighted sum of centered inputs. We scale it and add the recipient’s mean. The map was fit on 724 other facts.',
+      'Each row gives a weighted sum of centered inputs. The map scales that sum and adds the recipient’s mean. The map was fit on 724 other facts.',
     ],
     [
       reverse ? 'Residual replaced' : 'One vector → two writes',
@@ -121,7 +121,7 @@ function describe(stage, cue) {
         : write +
           (skipped
             ? '. Inkling reloads the original reset copies at steps 18 and 30.'
-            : '. We also write that vector to both reset copies. Inkling reloads them at steps 18 and 30.'),
+            : '. The same vector also replaces both reset copies. Inkling reloads them at steps 18 and 30.'),
     ],
   ]
   let [operation, detail, title, note] = instructions[stage]
@@ -227,14 +227,24 @@ function jump(i) {
   if (i === 1) pulseMap()
 }
 buttons.forEach((b, i) => (b.onclick = () => jump(i)))
+function syncUrl() {
+  const url = new URL(location.href)
+  if (route.reverse) url.searchParams.set('donor', 'inkling')
+  else url.searchParams.delete('donor')
+  if (!route.reverse && !reset.checked) url.searchParams.set('reset', '0')
+  else url.searchParams.delete('reset')
+  history.replaceState(history.state, '', url)
+}
 $('guide').onclick = () => {
   play(false)
   route = routes[Number(!route.reverse)]
+  syncUrl()
   showRoute()
   seek(position, true)
 }
 reset.onchange = () => {
   play(false)
+  syncUrl()
   seek(3, true)
 }
 for (const [id, dialog] of [
@@ -249,7 +259,7 @@ for (const [id, dialog] of [
 }
 $('rates').innerHTML =
   '<b>Method</b><b>Into Inkling</b><b>Into Qwen4</b>' +
-  ['Fitted map', 'Ridge regression', 'Random rotation', 'Self-swap']
+  ['Fitted map', 'Ridge regression', 'Random map', 'Self-swap']
     .map(
       (name, i) =>
         '<div>' +
@@ -283,7 +293,7 @@ new ResizeObserver(render).observe(diagram)
 document.fonts.ready.then(render)
 
 function locate() {
-  zoom.to(location.hash === '#values' ? layerZoom : location.hash === '#focus' ? focusZoom : 1)
+  zoom.to(location.hash === '#overview' ? 1 : location.hash === '#focus' ? focusZoom : layerZoom)
 }
 window.addEventListener('hashchange', locate)
-if (location.hash) locate()
+locate()

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Plato’s Key · Activation swap</title>
+    <title>Plato’s Key · Explore the activation swap</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="base.css" />
     <link rel="stylesheet" href="dialog.css" />
@@ -26,7 +26,7 @@
         </svg>
         <span>About</span>
       </button>
-      <h1 class="brand">Plato’s Key <span>Activation swap</span></h1>
+      <h1 class="brand"><a href="../blog/index.html#swap">Plato’s Key</a> <span>Activation swap</span></h1>
       <button id="guide" aria-label="Reverse direction">
         <svg
           viewBox="0 0 24 24"
@@ -74,7 +74,7 @@
             <h2></h2>
             <p></p>
           </div>
-          <span id="missing" hidden>Overview only · No local activations</span>
+          <span id="missing" hidden>Example values unavailable. Reload to try again.</span>
           <div id="center">
             <h3 id="operation"></h3>
             <p id="detail"></p>
@@ -103,61 +103,67 @@
       <form method="dialog"><button class="close" aria-label="Close">×</button></form>
       <h2 id="aboutTitle">The activation swap</h2>
       <p>
-        Both models answered questions ending with “Answer concisely with the entity name only.” The
-        donor supplies its hidden state at the last token of France. We replace the recipient’s
-        state at the last token of Germany. Its prompt and weights stay fixed.
+        The donor reads a question about France. The recipient sees the same question about
+        Germany. Both prompts end with “Answer concisely with the entity name only.” The map
+        translates the donor’s attention input at the last token of France. The result replaces
+        the recipient’s state at the last token of Germany. The question and model weights stay fixed.
       </p>
-      <h3>How we fit the map</h3>
+      <h3>How the map works</h3>
       <p>
-        We used 724 paired facts, excluding France and Germany. Orthogonal Procrustes aligns the
-        centered keys along shared directions. We apply one scale and add the recipient’s mean. We
-        compute in FP32 and write the result in BF16.
+        Each direction has its own map, fitted on 724 facts phrased as questions. France and
+        Germany were outside the fit. For each fact, the two models read the same subject.
+        After subtracting each model’s average vector, I used orthogonal Procrustes to find
+        the matrix that best aligned the pairs.
       </p>
       <p id="mapFacts"></p>
       <p>
-        The fitted matrix acts directly on the centered attention input. Its rank counts shared
-        directions from fitting. During the swap there is one matrix product, followed by scalar
-        multiplication and the recipient mean. Both per-channel scales are 1 and every channel is
-        used.
+        Each row of the matrix produces one number. Multiply each centered input by its
+        coefficient in that row and add the products. The map multiplies the sum by one
+        fitted scale, then adds the recipient’s training mean for that row. The calculation
+        uses all channels in FP32, with both per-channel scales set to 1. The write rounds
+        the result to BF16.
       </p>
       <button id="metric">View benchmark results →</button>
       <h3>How to read the stacks</h3>
       <p>
-        Follow each stack down. Qwen4 starts with four copies of the same token embedding. Each
-        branch writes back with four learned strengths, so the streams diverge. At layer 6 they
-        describe the same token in four different vectors. Inkling runs its middle twelve layers
-        three times and reloads a saved copy at steps 18 and 30. The swap indexes layers and steps
-        from zero. Original model labels start at L01.
+        Follow each stack down. Qwen4 starts with four copies of the same token embedding.
+        Each branch writes back with four learned strengths, so the streams diverge.
+        Inkling runs its middle twelve layers three times and reloads a checkpoint at steps
+        18 and 30. The experiment numbers layers and steps from zero. The diagrams start
+        at L01, so layer 6 appears as L07.
       </p>
       <p>
-        Click a stack to isolate the two layers at 6.8×. Click an empty area again for the 24×
-        close-up, or start a new scroll or pinch to continue. Drag to follow the wires. Select any
-        stream, matrix or cache to see its calculation in place. Purple plates are weights, teal
-        plates are activations, and gold marks a selected value or a saved state.
+        Drag to follow the connections. Select a component for details. Scroll or pinch to zoom.
+        To see both models, press Escape or select the zoom level. From that overview,
+        select a stack to isolate the layers at 6.8×. Select an empty area to return to 24×.
+        Purple marks weights, teal marks activations and gold marks a selection or saved state.
       </p>
       <p>
-        Each dot product sums the products of centered inputs and their coefficients. Row 0 includes
-        every coefficient, so you can click any cell. For other rows the three largest terms and the
-        full sum are available. The purple grid summarizes the refitted matrix in 64 × 64 blocks.
-        Each cell shows the root mean square of every coefficient in its block. Hover to see the
-        bounds and magnitude. The signed coefficient appears below the grid.
+        Select any input in row 0 to inspect its contribution. For other rows, the three
+        largest terms by absolute value and the full sum are available. The purple grid
+        divides the refitted matrix into 64 × 64 blocks. Each cell shows the root mean square
+        of the coefficients in its block. Hover to see the bounds and magnitude. The signed
+        coefficient appears below the grid when available.
       </p>
       <p>
-        We replayed the Qwen4 gate from the saved two-prompt capture. Its output matched every
-        captured channel. We refit the map from the original data and code. Its rank and scale match
-        the recorded run. The original matrix and single-prompt writes were not archived. Labels
-        round values for display. Select a component for more precision. The layer diagrams,
-        downstream projections and timing are schematic.
+        In Inkling, one BF16 vector overwrites both live destinations, channel by channel.
+        A is the residual after six layers. B is the normalized embedding that entered layer 0.
+        C and D are the copies reloaded at steps 18 and 30. Select the reset arrow to compare
+        old and new values. Uncheck Replace reset copies to keep the original checkpoint.
+        In the other direction, four consecutive blocks of 2,048 values overwrite Qwen4’s
+        four streams, A through D.
+      </p>
+      <h3>What was recorded?</h3>
+      <p>
+        The answers come from the original runs. The values here reconstruct the swap from
+        a saved two-prompt capture. Replaying Qwen4’s gate matched every recorded channel.
+        Inkling’s attention input was recorded, but its individual depth weights were not.
+        I refit each map using the original data and code. Its rank and scale match the run.
+        The original matrices and single-prompt writes weren’t archived. Labels round values
+        for display. The layer diagrams, downstream projections and timing are schematic.
       </p>
       <p>
-        One BF16 vector overwrites both destinations. Each channel goes to the same index in
-        A, the working residual after six layers, and B, the normalized embedding that entered
-        layer 0. Select the reset arrow to compare the old and new values. C and D mark the
-        copies reloaded at steps 18 and 30. Uncheck Replace reset copies to keep those two values
-        unchanged. In reverse, A through D mark Qwen4’s four residual streams.
-      </p>
-      <p>
-        Escape fits both models. Use Space to play or pause and the arrow keys to change stages.
+        Use Space to play or pause and the left and right arrow keys to change stages.
       </p>
       <p><a href="../blog/index.html#swap">Read the experiment →</a></p>
     </dialog>
@@ -165,25 +171,27 @@
       <form method="dialog"><button class="close" aria-label="Close">×</button></form>
       <h2 id="resultsTitle">How often did the donor’s answer appear?</h2>
       <p>
-        We counted a hit when the donor’s answer appeared on the recipient’s first line. This
-        separate test used sentence completions across 16 fact categories.
+        This separate test used sentence completions across 16 fact categories. A hit means
+        the donor’s answer or an alias appeared on the recipient’s first nonempty line.
+        Each column summarizes 1,103 swaps.
       </p>
       <div id="rates"></div>
       <p id="partial">
-        In a separate test of 221 swaps into Inkling, leaving the reset copy alone gave 0 hits.
-        Replacing that copy as well gave 61 hits.
+        On a separate set of 221 swaps into Inkling, changing only the two live vectors
+        gave 0 hits. Editing both reset copies as well gave 61 hits.
       </p>
       <p>
-        Both models knew 1,210 of 13,065 PopQA facts. We grouped them by subject into five folds,
-        fit a fresh map on four folds and tested it on the fifth. The read and write locations
-        stayed fixed after an earlier validation screen.
+        Both models recalled 1,210 of 13,065 PopQA facts. Those facts were grouped by subject
+        into five folds. Each fold took a turn as the test set, with fresh maps fitted on the
+        other four. The read and write locations stayed fixed. Some test subjects had helped
+        determine those locations in an earlier validation screen.
       </p>
       <p>
-        A self-swap uses the recipient’s own key for the donor subject. A random rotation replaces
-        the fitted alignment.
+        A self-swap uses the recipient’s own key for the donor subject. The random map keeps
+        the fitted rank, uses random directions and recalibrates the scale on training data.
       </p>
       <p><a href="../blog/index.html#benchmark">Explore the full results →</a></p>
     </dialog>
-    <script type="module" src="app.js?depth-read"></script>
+    <script type="module" src="app.js"></script>
   </body>
 </html>

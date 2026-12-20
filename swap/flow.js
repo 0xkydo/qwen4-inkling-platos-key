@@ -856,7 +856,7 @@ export function drawFlow(ctx, sample, hits, detail, ports, zoom, focus, gutter) 
   )
   if (!reverse) {
     const provenance = () =>
-      'Inkling processed 724 PopQA questions independently with fixed weights. At each subject’s last token, the L06 output is the working residual entering L07 (step 6). The grid represents 724 × 2,304 values schematically. We averaged each channel in FP32 across the training set. The live Germany prompt contributes nothing to this mean. Channel ' +
+      'Inkling processed 724 PopQA questions independently with fixed weights. At each subject’s last token, the L06 output is the working residual entering L07 (step 6). The grid represents 724 × 2,304 values schematically. Each channel is the FP32 average across the training set. The live Germany prompt contributes nothing to this mean. Channel ' +
       row +
       ' is ' +
       d.recipientMean[row] +

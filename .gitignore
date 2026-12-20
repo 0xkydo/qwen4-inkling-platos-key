@@ -4,7 +4,7 @@ test-results/
 __pycache__/
 *.pyc
 
-# Local France/Germany activation captures
+# Keep locally regenerated captures separate from the public example.
 /swap/values.json
 
 # Research reruns can include private activations, prompts and model caches.

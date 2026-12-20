@@ -91,9 +91,15 @@ Read `results/v3_master_summary.json` and `results/v3_full_*.json`. The latter i
 
 ## View the swap
 
-The packaged overview works without activations. From the repository root run `python3 -m http.server 8000 --bind 127.0.0.1` and open [Qwen4 → Inkling](http://127.0.0.1:8000/swap/) or [Inkling → Qwen4](http://127.0.0.1:8000/swap/?donor=inkling). Stop the server with Ctrl+C. Use a clean copy for viewing and keep model caches outside the served folder.
+The [local viewer](../README.md#run-the-viewer-locally) opens at 24× with the same [example values](../swap/examples/france-germany.json) as the [live viewer](https://kydo.sh/writing/platos-key/swap). Use [the overview](http://127.0.0.1:8000/swap/#overview) to start with both models in full. Keep private caches outside the folder served by the local HTTP server.
 
-For the optional 24× close-up, use the original split and both extraction files. Run these commands in `research/` with the same environment. Each invocation loads just the recipient. The first saves the Qwen4 example for the second. The third completes the two-direction record. Unlike the original multi-host setup, the adapted script reads only local key files.
+The example uses direct questions and maps refitted on 724 paired facts. It includes the donor inputs, recipient baselines, fitted means and scale, row sums and reconstructed BF16 writes in both directions. The original single-prompt writes were not logged. Inkling’s attention input was captured, but its three individual depth weights are unavailable.
+
+Each cell in the purple grid shows the root mean square of a block of coefficients. Row 0 includes every signed coefficient. Other rows retain the three largest contributions by absolute value and the full dot product. The layer drawings and timing are schematic. Run `node swap/check.mjs` from the repository root to check the bundled example.
+
+## Regenerate the example
+
+This optional step requires the original split and both extraction files. Run these commands in `research/` with the same environment. Each invocation loads just the recipient. The first saves the Qwen4 example for the second. The third completes the two-direction record. Unlike the original multi-host setup, the adapted script reads only local key files.
 
 ```sh
 python scripts/v3_france_germany_showcase.py --direction i2q --capture-only
@@ -102,11 +108,11 @@ python scripts/v3_france_germany_showcase.py --direction i2q
 python ../tools/export_reference.py results/portable
 ```
 
-The optional [viewer extractor](../swap/extract.py) targets Apple MPS with one Qwen4 snapshot in `.hf/hub`. It requires exact gate replay and checks fit rank and scale. The baseline is from a two-question capture. The mapped write is reconstructed from the fitted map. The original single-prompt writes were not logged. Use a fresh package without an existing values file.
+The optional [viewer extractor](../swap/extract.py) targets Apple MPS with one Qwen4 snapshot in `.hf/hub`. It requires exact gate replay and checks fit rank and scale. The baseline comes from a two-question capture. The commands below write a separate, gitignored file. Use a fresh checkout to avoid replacing an earlier local run.
 
 ```sh
 HF_HUB_OFFLINE=1 python ../swap/extract.py > ../swap/values.json.tmp && mv ../swap/values.json.tmp ../swap/values.json
-node ../swap/check.mjs
+node ../swap/check.mjs --local
 ```
 
-Keep that file local. Restart the viewer with `/swap/#values` or `/swap/?donor=inkling#values`. The overview matrix displays block RMS. Only row 0 includes all signed coefficients. Other rows retain the three largest terms and full dot product. The stack drawings and animation timing are schematic.
+Keep that file local. With the server running, open [your Qwen4 → Inkling capture](http://127.0.0.1:8000/swap/?data=local) or [your Inkling → Qwen4 capture](http://127.0.0.1:8000/swap/?data=local&donor=inkling). Omit `data=local` to go back to the bundled example.
