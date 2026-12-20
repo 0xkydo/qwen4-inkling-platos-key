@@ -1,10 +1,8 @@
-"""Per-model protocol settings.
+"""Default prompt modes for recall.
 
-The post used base models with a zero-shot cloze prompt. Two of our targets are
-post-trained chat models, so we render the same cloze content inside the model's chat
-template (the subject token is still the last subject token of the user turn).
-
-prompt: "base" = raw cloze continuation, "chat" = cloze content inside a user turn.
+The base models complete a raw sentence ("base"). Qwen4 and Inkling 2 Mini
+complete a partial assistant turn ("chat_prefill"). The "chat_user" mode
+places the sentence in the user turn and opens an empty assistant turn.
 """
 from __future__ import annotations
 

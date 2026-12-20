@@ -67,7 +67,7 @@ class LM:
     model_id: str
     device: str = field(default_factory=pick_device)
     dtype: torch.dtype = torch.bfloat16
-    prompt_mode: str = "auto"          # "base" | "chat"
+    prompt_mode: str = "auto"
     trust_remote_code: bool = False
     max_memory: dict | None = None
 
@@ -171,7 +171,7 @@ class LM:
         """
         body = fact["prompt"]
         lo, hi = fact["subj_span"]
-        if self.prompt_mode in ("chat_prefill", "chat"):
+        if self.prompt_mode in ("chat_prefill", "chat_user", "chat"):
             pre = self._assistant_prefix() if self.prompt_mode == "chat_prefill" else None
             if pre is None:
                 text = self.tok.apply_chat_template(
