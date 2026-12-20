@@ -1,19 +1,8 @@
-"""Production v3 engine for strict two-model Plato's Key evaluation: Qwen4-35B-A3B-FP8 <-> Inkling-2-Mini.
+"""Fit and evaluate activation maps between Qwen4 and Inkling 2 Mini.
 
-Zero multi-model routing / zero intermediate bridge models.
-Fixes every v2 mechanistic & protocol defect:
-- Clean punctuation/markdown-normalized relaxed & strict_noretract scoring (fixing `:\\n\\nDakar` false negatives).
-- Strictly in-train group-CV global scale estimation (`fit_procrustes_v3`), explicit `pca_k` rank assertions,
-  recalibrated rank-matched random maps (`make_random_map_v3`), fast dual CV-Ridge (`fit_ridge_v3`),
-  and regularized Reduced-Rank Regression (`fit_rrr_cca_v3`) all unified under `apply_map_v3`.
-- Left-pad-corrected `position_ids` everywhere + length-sorted prefix caching (`prepare_recipient_prefix_batches`).
-- Full 40-layer Qwen4 FP8 weight/scale audit (`audit_fp8_all_layers`) and bit-exact own-key identity verification
-  (`verify_own_key_identity`).
-- Inkling carrier ablation (`hidden_only`, `hs_and_curr_bs`, `hs_and_bs`, `pre_loop_only`, `full_state`,
-  `read_v_only`, `matched_bank_self`) + unaveraged `read_v` capture + `embed_l0` static baseline capture.
-- Qwen4 counterfactual donor PLE swapping across `cfg.ple_layer_ids` at `pos + (1, 2)`, non-strawman
-  `read_attn_and_mlp`, decode-time early-KV subject masking (`mask_early_kv_at_subj`), ecological
-  `natural_qa` / `chat_think` modes, and top-k MoE router Jaccard auditing (`compute_moe_router_jaccard`).
+Use fit_procrustes_v3 to fit the alignment and apply_map_v3 to translate
+donor vectors. V3LM captures activations and writes them into the recipient
+during generation. is_correct_clean scores first-line and strict hits.
 """
 from __future__ import annotations
 

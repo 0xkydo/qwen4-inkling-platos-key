@@ -3,16 +3,18 @@ node_modules/
 test-results/
 __pycache__/
 *.pyc
+.venv/
+.env
+.env.*
+!.env.example
+.hf/
+/dist/
 
 # Keep locally regenerated captures separate from the public example.
 /swap/values.json
+/swap/values.json.tmp
 
 # Research reruns can include private activations, prompts and model caches.
 /research/data/
 /research/results/
 /research/runs/
-/research/.hf/
-/research/.venv/
-/research/.env
-/swap/values.json.tmp
-/dist/

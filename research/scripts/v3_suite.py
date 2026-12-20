@@ -1,34 +1,17 @@
-"""v3 Complete Statistical & Experimental Protocol Suite (Strict Two-Model Scope).
+"""Run the two-model transfer experiment. See research/README.md for setup.
 
-Strictly scoped to direct bidirectional representation transfer between
-`Qwen4-35B-A3B-FP8` and `Inkling-2-Mini` (`q2i` and `i2q`), with zero
-multi-model routing or intermediate bridge models.
+Choose a stage with --stage. Run them in this order.
 
-Subcommands (`--stage`):
-  split     Build relation-stratified subject-disjoint split across ALL 16 PopQA
-            relations, 5-fold cross-fitting splits, without-replacement derangement
-            pairs, type-neutral + typed cross-relation prompts, and strictly
-            disjoint dark-memory pairs (`data/splits/v3_two_model.json`).
-  extract   Verify 4/4 own-key identity, run 40-layer Qwen4 FP8 audit, run Direct-QA
-            zero-shot + cloze-abstention audit on recipient dark-memory facts, and
-            extract/cache `main`, `neutral_cross`, `typed_cross`, and `natural_qa`
-            keys (`data/keys/v3_<slug>.pt`, `results/v3_extract_<slug>.json`).
-  offline   Compute Layer-0 vs 40x48 mKNN grids, writeability-constrained mKNN,
-            and 5 random relation-stratified split-half consistency runs on locked
-            layers/carriers with shared outlier masks and within-relation residualized
-            round-trip cosine (`results/v3_offline_geometry.json`).
-  eval      Run focused Stage-1/2 sweep (inner-CV `s`, union of top-5 raw + top-5
-            smoothed cells unlocking `d=36`) and full Stage-3 suite: 1-factor
-            isometry ladder, Ridge/RRR/Layer-0 ceilings, strictly rank-matched
-            controls (Full-Rank & PCA-256), causal split-half round-trip, symmetric
-            reverse-locked pairs, ontology-disjoint OOD, type-neutral vs typed
-            cross-relation, abstention-stratified dark-memory rescue, direction-
-            specific mechanistic & ecological probes, and 5-fold cross-fitting
-            (`results/v3_full_{q2i,i2q}.json`).
-  summarize Aggregate all v3 outputs with two-way dyadic `(subj_x, subj_y)` bootstrap
-            CIs, relation-cluster (`G=16`) CIs, PopQA-16 reweighted accuracy + Manski
-            bounds, injective-only retention, `strict_noretract` vs `relaxed` scoring,
-            and Holm-Bonferroni adjusted p-values/CIs (`results/v3_master_summary.json`).
+  split      Group jointly recalled facts by subject and build fixed and
+             five-fold splits in data/splits/v3_two_model.json.
+  extract    Capture activations for each model in data/keys/ and save
+             diagnostic checks in results/v3_extract_<slug>.json.
+  offline    Compare the geometry of the saved activations across layers
+             and write results/v3_offline_geometry.json.
+  eval       Select layers on validation data, evaluate the fixed test and
+             cross-fit the maps. Write results/v3_full_<direction>.json.
+  summarize  Aggregate both directions and compute confidence intervals
+             in results/v3_master_summary.json.
 """
 from __future__ import annotations
 
@@ -1685,7 +1668,7 @@ def stage_eval(direction: str, batch_size: int = 64) -> dict:
             f"ladder_{rank_tag}__sR_plus_stream_std_outlier_keep", apply_map_v3(m_full, ZA_pri_te), lb_pri, pm_pri, la=la_pri, m_meta=m_full
         )
 
-        # Also evaluate the alternate Plan (Plan A on q2i / Plan B on i2q) cleanly 1-factor-at-a-time
+        # Repeat the comparison for the other validation finalist.
         alt_is_A = not use_A_primary
         la_alt, lb_alt = (la_A, lb_A) if alt_is_A else (la_B, lb_B)
         KA_alt, KB_alt = (KA_A, KB_A) if alt_is_A else (KA_B, KB_B)
@@ -2008,7 +1991,7 @@ def stage_eval(direction: str, batch_size: int = 64) -> dict:
             "transfer_ple_zero_pos1", v_pri_full, lb_pri, "ple_zero_pos1", la=la_pri, m_meta=primary_maps["full"],
         )
 
-        # Non-strawman `read_attn_and_mlp` at `lb_B` (e.g. L6) and `lb_pri` (e.g. L13)
+        # Test attention and MLP writes at both selected recipient layers.
         for d_ram in sorted(set([lb_B, lb_pri])):
             m_ram = fit_procrustes_v3(
                 get_K(KA_B, rowA, tr_ids, la_B), get_K(KB_B, rowB, tr_ids, d_ram),

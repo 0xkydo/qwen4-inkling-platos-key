@@ -1,16 +1,17 @@
 # Reusing the two-model experiment
 
-Run the [offline analysis](ANALYSIS.md) from the repository root first. The following Python commands run **inside `research/`**. Keep each experiment in a fresh copy. The recall command resumes existing rows, and later stages write fixed filenames.
+To verify the published numbers without installing dependencies, follow the [offline analysis guide](ANALYSIS.md).
+
+For the commands below, start in the repository root and run `cd research` once. Use a fresh copy for each experiment. Recall resumes existing rows by model name, even if you change prompt modes. Later stages write to fixed filenames.
 
 ## Fit your own map
 
-Only PyTorch is needed for this example. It ran on CPU with PyTorch 2.8.0. For the optional interval calculation, install NumPy too.
+Run these commands in `research/`. The synthetic example and prompt tests need only PyTorch. We tested the example on CPU with PyTorch 2.8.0.
 
 ```sh
-cd research
 export PYTHONPATH=src
 python3 example.py
-python3 audit.py --bootstrap
+python3 -B test_prompts.py
 ```
 
 [example.py](example.py) makes synthetic pairs with a known scale of 2. It holds out a subject, predicts that subject’s vectors and exercises the actual Inkling write hook with reset copies on and off. The data are synthetic. The implementation is the same one used by the experiment.
@@ -36,7 +37,11 @@ Indices start at zero. Qwen4’s read averages the four gated products channelwi
 
 ## What you can audit
 
-[reference/](reference/) comes from the original run records. [audit.py](audit.py) checks these against the [article CSVs](tables/). It can recalculate the 95% intervals with 2,000 subject bootstrap draws, seed 0, preserving dependence when a subject appears in either role.
+[reference/](reference/) comes from the original run records. [audit.py](audit.py) checks these against the [article CSVs](tables/). To recalculate the 95% intervals, install NumPy and PyTorch and run the command below. It uses 2,000 bootstrap draws with seed 0 and keeps each subject together across both roles.
+
+```sh
+PYTHONPATH=src python3 audit.py --bootstrap
+```
 
 | File | Contents and order |
 | --- | --- |
@@ -49,7 +54,9 @@ For each direction, `fixed` follows `test_pairs` and uses `ladder_full__pure_iso
 
 ## Run the models
 
-Use a Python 3.12 environment with enough memory for one full model, its cache and the key files. The two recorded extraction files totaled about 5.2 GB, excluding checkpoints. The Qwen4 text decoder dequantizes FP8 weights during v3 loading. Reduce batch size if needed. Hardware, kernels, tokenizer versions and batching may change outcomes.
+The published run used `chat_prefill`. If you tried `--prompt-mode chat_user` on or before commit `3c465f0`, rerun recall in a fresh copy. That option previously sent the plain sentence without the chat template.
+
+Start in `research/`. Use a Python 3.12 environment with enough memory for one full model, its cache and the key files. The two recorded extraction files totaled about 5.2 GB, excluding checkpoints. The Qwen4 text decoder dequantizes FP8 weights during v3 loading. Reduce batch size if needed. Hardware, kernels, tokenizer versions and batching may change outcomes.
 
 ```sh
 python3.12 -m venv .venv
@@ -105,8 +112,9 @@ This optional step requires the original split and both extraction files. Run th
 python scripts/v3_france_germany_showcase.py --direction i2q --capture-only
 python scripts/v3_france_germany_showcase.py --direction q2i
 python scripts/v3_france_germany_showcase.py --direction i2q
-python ../tools/export_reference.py results/portable
 ```
+
+If you also completed both evaluation runs, use `python ../tools/export_reference.py results/portable` to export the five reference files. The output directory must be new.
 
 The optional [viewer extractor](../swap/extract.py) targets Apple MPS with one Qwen4 snapshot in `.hf/hub`. It requires exact gate replay and checks fit rank and scale. The baseline comes from a two-question capture. The commands below write a separate, gitignored file. Use a fresh checkout to avoid replacing an earlier local run.
 

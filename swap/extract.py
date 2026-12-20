@@ -1,5 +1,7 @@
-"""Run on a Studio in the v3 research checkout with PYTHONPATH=src, HF_HOME=$PWD/.hf
-and HF_HUB_OFFLINE=1. Redirect stdout to swap/values.json. No model loads.
+"""Reconstruct the viewer example from local captures and Qwen4 gate weights.
+
+Run from research/ with Apple MPS. See "Regenerate the example" in
+research/README.md for the cache layout and how to save the JSON output.
 """
 import contextlib
 import json
