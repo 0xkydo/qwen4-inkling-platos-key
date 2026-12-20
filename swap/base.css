@@ -1,0 +1,145 @@
+@font-face {
+  font-family: Inter;
+  src: url(../fonts/inter-latin-wght-normal.woff2);
+  font-weight: 100 900;
+}
+@font-face {
+  font-family: Plex;
+  src: url(../fonts/ibm-plex-mono-latin-500-normal.woff2);
+}
+:root {
+  --blue: #243d80;
+  --text: #171f27;
+  --muted: #56616d;
+  --line: #cbd0d4;
+  --mono: Plex, monospace;
+  --orange: #397451;
+  --light: #f6f8fc;
+  --purple: #417b50;
+}
+* {
+  box-sizing: border-box;
+  border-radius: 0;
+}
+body {
+  margin: 0;
+  font:
+    14px Inter,
+    Arial,
+    sans-serif;
+  color: var(--text);
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: 38px minmax(0, 1fr) 61px;
+  overflow: hidden;
+}
+button,
+input {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  background: none;
+  padding: 0;
+  font-weight: 530;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    box-shadow 0.15s;
+}
+button:hover {
+  color: var(--blue);
+}
+button:focus-visible,
+input:focus-visible,
+canvas:focus-visible {
+  outline: 2px solid #498aff;
+  outline-offset: -2px;
+}
+button:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+svg,
+i {
+  display: block;
+  flex: none;
+}
+i {
+  font-style: normal;
+}
+a {
+  color: var(--blue);
+}
+[hidden] {
+  display: none !important;
+}
+header,
+footer,
+.tools,
+.brand,
+.line,
+.transport,
+#zoom,
+#legend,
+#status,
+#legend span,
+#speed,
+.speed,
+#inspect {
+  display: flex;
+  align-items: center;
+}
+header,
+footer {
+  padding: 0 28px;
+  background: #fff;
+  position: relative;
+  z-index: 3;
+  justify-content: space-between;
+}
+header {
+  background: #1a2a51;
+  color: white;
+  padding: 0 18px;
+  box-shadow: 0 1px 4px #0002;
+}
+.brand {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 550 18px Inter;
+  white-space: nowrap;
+}
+#info,
+#guide {
+  font: 500 13px Inter;
+  color: #fff;
+  gap: 8px;
+}
+#info:hover,
+#guide:hover {
+  color: #d6e5fb;
+}
+.box,
+#speed {
+  color: #25282f;
+  border: 1px solid #c5c9ce;
+  font: 500 13px Inter;
+  background: white;
+  box-shadow: 0 1px 2px #0001;
+}
+
+.box:hover {
+  background: #dee6ed;
+}
+main {
+  display: flex;
+  min-height: 0;
+}

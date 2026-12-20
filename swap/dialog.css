@@ -1,0 +1,51 @@
+dialog {
+  color: var(--text);
+  background: white;
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 60px #1c356623;
+  padding: 26px;
+}
+dialog {
+  max-width: min(520px, 95vw);
+}
+dialog::backdrop {
+  background: #25355340;
+  backdrop-filter: blur(3px);
+}
+.close {
+  position: absolute;
+  right: 13px;
+  top: 13px;
+}
+h2,
+h3,
+p {
+  margin: 0;
+}
+h2 {
+  letter-spacing: -0.7px;
+  font-weight: 620;
+  margin: 9px 0 14px;
+}
+h3 {
+  font-size: 15px;
+  margin: 19px 0 6px;
+}
+p {
+  line-height: 1.6;
+}
+dialog p {
+  font-size: 13px;
+  color: #52617a;
+  margin-top: 8px;
+}
+.primary {
+  background: var(--blue);
+  color: white;
+  padding: 9px 14px;
+  font-size: 13px;
+}
+.primary:hover {
+  color: white;
+  background: #1648c7;
+}

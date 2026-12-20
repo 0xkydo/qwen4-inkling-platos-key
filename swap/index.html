@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Plato’s Key · Activation swap</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="dialog.css" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="layers.css" />
+  </head>
+  <body>
+    <header>
+      <button id="info" aria-label="About the experiment">
+        <svg
+          viewBox="0 0 24 24"
+          width="17"
+          height="17"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 11v6m0-10v2" />
+        </svg>
+        <span>About</span>
+      </button>
+      <h1 class="brand">Plato’s Key <span>Activation swap</span></h1>
+      <button id="guide" aria-label="Reverse direction">
+        <svg
+          viewBox="0 0 24 24"
+          width="18"
+          height="18"
+          stroke="currentColor"
+          fill="none"
+          stroke-width="1.8"
+        >
+          <path d="M2 7h19l-5-5M22 17H3l5 5" />
+        </svg>
+        <span>Reverse direction</span>
+      </button>
+    </header>
+    <main>
+      <section id="experiment" aria-label="Two models, one activation swap">
+        <div class="pair" id="questions">
+          <section>
+            <h2>Qwen4 <small></small></h2>
+            <p>What is the capital of <mark></mark>?</p>
+            <div>40 layers · 4 streams</div>
+          </section>
+          <section>
+            <h2>Inkling 2 Mini <small></small></h2>
+            <p>What is the capital of <mark></mark>?</p>
+            <div>24 layers · 48 steps</div>
+          </section>
+        </div>
+        <nav aria-label="Swap stages">
+          <button>Original</button><i>→</i><button>Transform</button><i>→</i><button>Result</button>
+        </nav>
+        <div id="zoom" role="group" aria-label="Zoom around the swap">
+          <button id="out" aria-label="Zoom out">−</button>
+          <button id="home" aria-label="Fit both models" title="Fit both models (Esc)">1×</button>
+          <button id="in" aria-label="Zoom in">+</button>
+        </div>
+        <div id="scene">
+          <canvas
+            id="diagram"
+            role="img"
+            aria-description="Scroll or pinch to zoom, drag to pan, and select individual values to trace the map."
+          ></canvas>
+          <div id="hint" hidden></div>
+          <div id="note" role="status" hidden>
+            <h2></h2>
+            <p></p>
+          </div>
+          <span id="missing" hidden>Overview only · No local activations</span>
+          <div id="center">
+            <h3 id="operation"></h3>
+            <p id="detail"></p>
+            <label id="reset"><input type="checkbox" checked />Replace reset copies</label>
+          </div>
+        </div>
+        <div id="coordinates">
+          <label
+            >Input <input type="number" min="0" id="inputChannel" aria-label="Input channel"
+          /></label>
+          <label
+            >Row <input type="number" min="0" id="outputChannel" aria-label="Map output row"
+          /></label>
+          <button id="largest" title="Select the largest absolute term in this output row">
+            Largest term
+          </button>
+          <span id="live" class="sr" aria-live="polite"></span>
+        </div>
+        <div class="pair" id="answers" aria-live="polite">
+          <div></div>
+          <div></div>
+        </div>
+      </section>
+    </main>
+    <dialog id="about" aria-labelledby="aboutTitle">
+      <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+      <h2 id="aboutTitle">The activation swap</h2>
+      <p>
+        Both models answered questions ending with “Answer concisely with the entity name only.” The
+        donor supplies its hidden state at the last token of France. We replace the recipient’s
+        state at the last token of Germany. Its prompt and weights stay fixed.
+      </p>
+      <h3>How we fit the map</h3>
+      <p>
+        We used 724 paired facts, excluding France and Germany. Orthogonal Procrustes aligns the
+        centered keys along shared directions. We apply one scale and add the recipient’s mean. We
+        compute in FP32 and write the result in BF16.
+      </p>
+      <p id="mapFacts"></p>
+      <p>
+        The fitted matrix acts directly on the centered attention input. Its rank counts shared
+        directions from fitting. During the swap there is one matrix product, followed by scalar
+        multiplication and the recipient mean. Both per-channel scales are 1 and every channel is
+        used.
+      </p>
+      <button id="metric">View benchmark results →</button>
+      <h3>How to read the stacks</h3>
+      <p>
+        Follow each stack down. Qwen4 starts with four copies of the same token embedding. Each
+        branch writes back with four learned strengths, so the streams diverge. At layer 6 they
+        describe the same token in four different vectors. Inkling runs its middle twelve layers
+        three times and reloads a saved copy at steps 18 and 30. The swap indexes layers and steps
+        from zero. Original model labels start at L01.
+      </p>
+      <p>
+        Click a stack to isolate the two layers at 6.8×. Click an empty area again for the 24×
+        close-up, or start a new scroll or pinch to continue. Drag to follow the wires. Select any
+        stream, matrix or cache to see its calculation in place. Purple plates are weights, teal
+        plates are activations, and gold marks a selected value or a saved state.
+      </p>
+      <p>
+        Each dot product sums the products of centered inputs and their coefficients. Row 0 includes
+        every coefficient, so you can click any cell. For other rows the three largest terms and the
+        full sum are available. The purple grid summarizes the refitted matrix in 64 × 64 blocks.
+        Each cell shows the root mean square of every coefficient in its block. Hover to see the
+        bounds and magnitude. The signed coefficient appears below the grid.
+      </p>
+      <p>
+        We replayed the Qwen4 gate from the saved two-prompt capture. Its output matched every
+        captured channel. We refit the map from the original data and code. Its rank and scale match
+        the recorded run. The original matrix and single-prompt writes were not archived. Labels
+        round values for display. Select a component for more precision. The layer diagrams,
+        downstream projections and timing are schematic.
+      </p>
+      <p>
+        One BF16 vector overwrites both destinations. Each channel goes to the same index in
+        A, the working residual after six layers, and B, the normalized embedding that entered
+        layer 0. Select the reset arrow to compare the old and new values. C and D mark the
+        copies reloaded at steps 18 and 30. Uncheck Replace reset copies to keep those two values
+        unchanged. In reverse, A through D mark Qwen4’s four residual streams.
+      </p>
+      <p>
+        Escape fits both models. Use Space to play or pause and the arrow keys to change stages.
+      </p>
+      <p><a href="../blog/index.html#swap">Read the experiment →</a></p>
+    </dialog>
+    <dialog id="results" aria-labelledby="resultsTitle">
+      <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+      <h2 id="resultsTitle">How often did the donor’s answer appear?</h2>
+      <p>
+        We counted a hit when the donor’s answer appeared on the recipient’s first line. This
+        separate test used sentence completions across 16 fact categories.
+      </p>
+      <div id="rates"></div>
+      <p id="partial">
+        In a separate test of 221 swaps into Inkling, leaving the reset copy alone gave 0 hits.
+        Replacing that copy as well gave 61 hits.
+      </p>
+      <p>
+        Both models knew 1,210 of 13,065 PopQA facts. We grouped them by subject into five folds,
+        fit a fresh map on four folds and tested it on the fifth. The read and write locations
+        stayed fixed after an earlier validation screen.
+      </p>
+      <p>
+        A self-swap uses the recipient’s own key for the donor subject. A random rotation replaces
+        the fitted alignment.
+      </p>
+      <p><a href="../blog/index.html#benchmark">Explore the full results →</a></p>
+    </dialog>
+    <script type="module" src="app.js?depth-read"></script>
+  </body>
+</html>

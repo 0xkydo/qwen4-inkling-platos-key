@@ -1,0 +1,2 @@
+# Keep the exact CSV bytes exported by the browser.
+research/tables/*.csv -text whitespace=cr-at-eol

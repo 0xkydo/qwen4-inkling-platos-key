@@ -1,0 +1,12 @@
+{
+  "name": "qwen4-inkling-platos-key",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "python3 -B research/test_analysis.py && python3 research/audit.py && node swap/check-camera.mjs && node tools/check-reader.mjs .",
+    "tables": "node tools/export-tables.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
+}
